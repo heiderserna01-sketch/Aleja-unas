@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { addDays, asDate, fmtDate, fmtDuration, fmtTime, iso, money, rpc, waLink } from '../lib/api'
 import { fail, useBusy, useLoad } from '../lib/ui'
@@ -78,7 +78,6 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
         <form className="booking" onSubmit={e => { e.preventDefault(); if (service && date && time) submit(e); else fail(new Error('Elige el servicio, el día y la hora.')) }}>
           <main>
             <h1>Reserva tu cita</h1>
-            {!session && <p>¿Quieres ver tus citas después? <Link to="/cuenta">Ingresa o regístrate</Link> antes de reservar.</p>}
             <h2>Servicio</h2>
             <div className="choices">
               {cfg.services.map(s => (

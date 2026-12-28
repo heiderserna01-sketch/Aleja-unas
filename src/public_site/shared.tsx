@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { rpc, Service, supabase, waLink } from '../lib/api'
 import { useLoad } from '../lib/ui'
 import Install from './Install'
+import Access from './Access'
 
 export interface Config { name: string; whatsapp: string; address: string; today: string; max_days_ahead: number; open_days: number[] | null; services: Service[] }
 export const useConfig = () => useLoad<Config>(() => rpc('public_config'), [], 60000)
@@ -28,9 +29,10 @@ export function Page({ cfg, children }: { cfg: Config; children: React.ReactNode
     <div className="site">
       <nav className="topbar">
         <Link to="/" className="brandlink">{cfg.name}</Link>
-        <Link to="/cuenta">{session ? 'Mi cuenta' : 'Ingresar o registrarme'}</Link>
+        {session && <Link to="/cuenta">Mi cuenta</Link>}
       </nav>
-      {children}
+      {/* La clienta ingresa antes de ver los diseños y reservar. */}
+      {session === undefined ? <p className="public">Cargando…</p> : session ? children : <main className="public"><Access /></main>}
       <div className="public"><Install /></div>
       {cfg.whatsapp && <a className="wpp" target="_blank" rel="noreferrer" href={waLink(cfg.whatsapp, 'Hola, quiero información sobre sus servicios.')}>WhatsApp</a>}
       <footer className="foot">
