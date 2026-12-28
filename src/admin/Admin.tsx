@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { Appt, fmtDate, fmtTime, rpc, supabase, waLink, waText } from '../lib/api'
+import { PushButton, signOut } from '../lib/push'
 import { changed, fail, Modal, toast, useBusy, useLoad } from '../lib/ui'
 import Dashboard from './Dashboard'
 import Agenda from './Agenda'
@@ -70,8 +71,6 @@ function Bell() {
     const top = data.items[0]
     if (last.current !== undefined && top && top.id > last.current) {
       toast(top.message); changed()
-      if (window.Notification?.permission === 'granted')
-        navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('Aleja Uñas', { body: top.message, icon: import.meta.env.BASE_URL + 'icon-192.png' }))
     }
     last.current = top?.id ?? 0
   }, [data])
@@ -82,7 +81,6 @@ function Bell() {
       <button className="ghost" onClick={() => setOpen(true)}>Avisos{count > 0 && <b className="badge">{count}</b>}</button>
       {open && data && (
         <Modal title="Avisos" onClose={() => { setOpen(false); rpc('admin_mark_read').then(changed).catch(fail) }}>
-          {window.Notification?.permission === 'default' && <button className="btn ghost" onClick={() => Notification.requestPermission()}>Activar notificaciones en este dispositivo</button>}
           <h3>Recordatorios por enviar</h3>
           {!data.reminders.length && <p>No hay recordatorios pendientes.</p>}
           <ul className="list">{data.reminders.map(a => (
@@ -121,16 +119,17 @@ export default function Admin() {
   if (session === undefined) return <p className="center">Cargando…</p>
   if (!session || recovering) return <Login recovering={recovering && !!session} onDone={() => setRecovering(false)} />
   if (admin === undefined) return <p className="center">Cargando…</p>
-  if (!admin) return <div className="center"><p>Esta cuenta no tiene permiso de administración. Pide a un administrador que autorice tu correo, cierra sesión y toca "Crear usuario".</p><button className="btn" onClick={() => supabase.auth.signOut()}>Cerrar sesión</button></div>
+  if (!admin) return <div className="center"><p>Esta cuenta no tiene permiso de administración. Pide a un administrador que autorice tu correo, cierra sesión y toca "Crear usuario".</p><button className="btn" onClick={() => signOut()}>Cerrar sesión</button></div>
   return (
     <div className="admin">
       <nav>
         <span className="logo">Aleja Uñas</span>
         {NAV.map(([p, t]) => <NavLink key={p} to={'/admin/' + p} end={!p}>{t}</NavLink>)}
-        <button className="link out" onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
+        <button className="link out" onClick={() => signOut()}>Cerrar sesión</button>
       </nav>
       <div className="content">
         <div className="top"><Link to="/" target="_blank">Página de reservas</Link><Bell /></div>
+        <PushButton what="saber cuando entre una reserva" />
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="agenda" element={<Agenda />} />

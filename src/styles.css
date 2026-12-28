@@ -149,3 +149,4 @@ dialog::backdrop{background:#3f272d88}dialog header{display:flex;justify-content
 @media (max-width:480px){.fields{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:1.2rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .row .tag{margin-left:.5rem}
+.push { margin: .75rem 0; }

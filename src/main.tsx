@@ -10,6 +10,12 @@ import Booking from './public_site/Booking'
 import Account from './public_site/Account'
 import { ToastHost } from './lib/ui'
 
+// El panel se instala como app aparte, para que abra directo en /admin (necesario para los avisos en iPhone).
+if (location.pathname.startsWith(import.meta.env.BASE_URL + 'admin')) {
+  document.querySelector('link[rel=manifest]')?.setAttribute('href', import.meta.env.BASE_URL + 'manifest-admin.webmanifest')
+  document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content', 'Aleja Admin')
+}
+
 const Admin = lazy(() => import('./admin/Admin'))
 
 createRoot(document.getElementById('root')!).render(

@@ -1,3 +1,4 @@
+import { PushButton } from '../lib/push'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
@@ -65,6 +66,7 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
         <main className="ticket">
           <h2>Tu cita quedó reservada</h2>
           <p>{done.client_name}, te esperamos. El spa te confirmará la cita.</p>
+          <PushButton what="saber cuando la confirmen" />
           <dl>
             <dt>Servicio</dt><dd>{done.service_name}</dd>
             <dt>Fecha</dt><dd>{fmtDate(done.starts_at, { weekday: 'long', day: 'numeric', month: 'long' })}</dd>
