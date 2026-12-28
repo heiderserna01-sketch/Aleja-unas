@@ -50,6 +50,7 @@ section[id],form[id]{scroll-margin-top:1rem}
 .price{font-weight:600;white-space:nowrap}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:calc(.7rem + env(safe-area-inset-top)) max(1rem,calc(50% - 540px)) .7rem;background:var(--white);border-bottom:1px solid var(--nude)}
 .brandlink{font:400 1.3rem var(--display);color:var(--ink);text-decoration:none}
+.who{display:flex;align-items:center;gap:.8rem;min-width:0}.who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.who a,.brandlink{flex:none}
 .section-title{font-size:1.6rem;margin:1rem 0 1rem}
 .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
 .choices button{background:var(--white);border:1px solid var(--nude);border-radius:12px;padding:.7rem .6rem;text-align:center;line-height:1.3}

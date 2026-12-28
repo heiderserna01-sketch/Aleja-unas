@@ -29,7 +29,10 @@ export function Page({ cfg, children }: { cfg: Config; children: React.ReactNode
     <div className="site">
       <nav className="topbar">
         <Link to="/" className="brandlink">{cfg.name}</Link>
-        {session && <Link to="/cuenta">Mi cuenta</Link>}
+        {session && <span className="who">
+          <strong>{session.user.user_metadata?.name}</strong>
+          <Link to="/cuenta">Mi cuenta</Link>
+        </span>}
       </nav>
       {/* La clienta ingresa antes de ver los diseños y reservar. */}
       {session === undefined ? <p className="public">Cargando…</p> : session ? children : <main className="public"><Access /></main>}
