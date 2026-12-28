@@ -12,7 +12,12 @@ export default function Access() {
     run(async () => {
       if (register) {
         const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { name: f.name.trim(), phone: f.phone } } })
-        if (error?.message.includes('already registered')) throw new Error('Ese correo ya está registrado. Ingresa con tu contraseña.')
+        if (error?.message.includes('already registered')) {
+          // Ya tenía cuenta: si la contraseña es la suya, entra directo.
+          if (!(await supabase.auth.signInWithPassword({ email: f.email, password: f.password })).error) return
+          setRegister(false); setF({ ...f, password: '' })
+          throw new Error('Ya tienes una cuenta con ese correo. Escribe tu contraseña para ingresar.')
+        }
         if (error || !data.session) throw new Error('No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.')
         toast('Cuenta creada')
       } else {
