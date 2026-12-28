@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { addDays, asDate, fmtDate, fmtDuration, fmtTime, iso, money, rpc, Service, waLink } from '../lib/api'
 import { fail, useBusy, useLoad } from '../lib/ui'
 import Install from './Install'
@@ -170,7 +169,6 @@ export default function Booking() {
       <footer className="foot">
         <strong>{cfg.name}</strong>
         {cfg.address && <span>{cfg.address}</span>}
-        <Link to="/admin">Administración</Link>
       </footer>
     </div>
   )
