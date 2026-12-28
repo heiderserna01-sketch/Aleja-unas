@@ -16,7 +16,7 @@ PWA (Android e iOS) para reservas y administración de un spa de uñas. React + 
 3. **Cerrar registros.** En Authentication, desactiva que usuarios nuevos se registren.
 4. **Variables.** Copia `.env.example` como `.env` con la URL y la clave *publishable* del proyecto. Nunca uses la clave secreta.
 5. **Ejecutar.** `npm install` y `npm run dev`.
-6. **Publicar.** `npm run build` y sube `dist/` a Netlify, Vercel o Cloudflare Pages (con las dos variables si compila allá).
+6. **Publicar (Cloudflare Workers).** En Cloudflare: Workers & Pages > Create > importar este repositorio. Build command `npm run build`, deploy command `npx wrangler deploy`, y en Build variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`.
 7. **Recuperar contraseña.** En Authentication > URL Configuration, pon la dirección publicada como Site URL y agrega `https://TU-DOMINIO/admin` en Redirect URLs.
 
 ## Logo
