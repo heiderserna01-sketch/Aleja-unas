@@ -13,7 +13,14 @@ function ics(d: Done, address: string) {
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:aleja', 'BEGIN:VEVENT', `UID:${d.id}@aleja`, `DTSTAMP:${f(new Date().toISOString())}Z`,
     `DTSTART:${f(d.starts_at)}`, `DTEND:${f(d.ends_at)}`, `SUMMARY:${d.service_name} - Aleja Uñas`, `LOCATION:${address.replace(/[,;]/g, '\\$&')}`,
     'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Tu cita', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
-  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body)
+  return URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }))
+}
+
+// La app instalada ignora las descargas en muchos celulares; este enlace sí abre el calendario.
+function googleCalendar(d: Done, address: string) {
+  const f = (s: string) => s.slice(0, 19).replace(/[-:]/g, '')
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE',
+    text: `${d.service_name} - Aleja Uñas`, dates: `${f(d.starts_at)}/${f(d.ends_at)}`, ctz: 'America/Bogota', location: address })
 }
 
 export default function Booking() {
@@ -74,7 +81,8 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
             <dt>Valor</dt><dd>{money(done.price)}</dd>
             <dt>Reserva</dt><dd>#{done.id}</dd>
           </dl>
-          <a className="btn" href={ics(done, cfg.address)} download="cita-aleja-unas.ics">Guardar en mi calendario</a>
+          <a className="btn" target="_blank" rel="noreferrer" href={googleCalendar(done, cfg.address)}>Guardar en Google Calendar</a>
+          <a className="btn ghost" href={ics(done, cfg.address)} download="cita-aleja-unas.ics">Otro calendario (iPhone, Outlook)</a>
           {cfg.whatsapp && <a className="btn ghost" target="_blank" rel="noreferrer" href={waLink(cfg.whatsapp,
             `Hola, reservé ${done.service_name} para el ${fmtDate(done.starts_at)} a las ${fmtTime(done.starts_at)} (reserva #${done.id}). Soy ${done.client_name}.`)}>Avisar por WhatsApp</a>}
           <button className="ghost" onClick={() => { setDone(undefined); setTime(''); setSids([]); setDate(''); request.current = crypto.randomUUID() }}>Reservar otra cita</button>
