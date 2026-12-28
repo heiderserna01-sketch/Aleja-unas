@@ -37,6 +37,22 @@ function Form({ data }: { data: any }) {
   )
 }
 
+function Users() {
+  const [email, setEmail] = useState('')
+  const [invite, setInvite] = useState<{ email: string; code: string }>()
+  return (
+    <section className="panel">
+      <h2>Usuarios del panel</h2>
+      <p>Invita a otra persona. Ella entra a Administración, toca "Crear usuario" y escribe su correo, su contraseña y este código.</p>
+      <form className="fields" onSubmit={e => { e.preventDefault(); rpc<string>('admin_invite', { p_email: email }).then(code => { setInvite({ email, code }); setEmail('') }).catch(fail) }}>
+        <label className="wide">Correo de la persona<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+        <button className="btn wide">Crear invitación</button>
+      </form>
+      {invite && <p className="summary" role="status">Código para {invite.email}: <strong>{invite.code}</strong>. Sirve una sola vez y vence en 7 días.</p>}
+    </section>
+  )
+}
+
 export default function Settings() {
   const cfg = useLoad<any>(() => rpc('admin_config'), [], 0)
   const [b, setB] = useState({ from: iso(new Date()), to: iso(new Date()), start: '', end: '', reason: '' })
@@ -47,6 +63,7 @@ export default function Settings() {
     <>
       <h1>Ajustes</h1>
       <Form data={cfg.data} />
+      <Users />
       <section className="panel">
         <h2>Bloquear horarios o días</h2>
         <p>Para vacaciones, festivos o diligencias. Deja las horas vacías para bloquear días completos.</p>
