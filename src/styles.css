@@ -52,6 +52,7 @@ section[id],form[id]{scroll-margin-top:1rem}
 .brandlink{font:400 1.3rem var(--display);color:var(--ink);text-decoration:none}
 .who{display:flex;align-items:center;gap:.8rem;min-width:0}.who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.who a,.brandlink{flex:none}
 .section-title{font-size:1.6rem;margin:1rem 0 1rem}
+.line{display:block}.choices button:disabled{opacity:.45}
 .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
 .choices button{background:var(--white);border:1px solid var(--nude);border-radius:12px;padding:.7rem .6rem;text-align:center;line-height:1.3}
 .choices button[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose);background:var(--blush)}

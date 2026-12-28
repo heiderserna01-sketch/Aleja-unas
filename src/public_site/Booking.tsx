@@ -25,7 +25,7 @@ export default function Booking() {
 function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
   const [params] = useSearchParams()
   const meta = session?.user.user_metadata
-  const [sid, setSid] = useState<number | undefined>(() => Number(params.get('servicio')) || undefined)
+  const [sids, setSids] = useState<number[]>(() => Number(params.get('servicio')) ? [Number(params.get('servicio'))] : [])
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [name, setName] = useState<string>(meta?.name ?? '')
@@ -34,8 +34,11 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
   const [done, setDone] = useState<Done>()
   const request = useRef(crypto.randomUUID())
   const [busy, run] = useBusy()
-  const service = cfg.services.find(s => s.id === sid)
-  const slots = useLoad<string[] | null>(() => sid && date ? rpc('public_slots', { p_service: sid, p_date: date }) : Promise.resolve(null), [sid, date], 15000)
+  const chosen = sids.flatMap(id => cfg.services.find(s => s.id === id) ?? [])
+  const ids = chosen.map(s => s.id), some = ids.length > 0
+  const duration = chosen.reduce((t, s) => t + s.duration_min, 0), price = chosen.reduce((t, s) => t + s.price, 0)
+  const toggle = (id: number) => { setSids(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id].slice(0, 5)); setTime('') }
+  const slots = useLoad<string[] | null>(() => some && date ? rpc('public_slots_many', { p_services: ids, p_date: date }) : Promise.resolve(null), [ids.join(), date], 15000)
 
   useEffect(() => { if (time && slots.data && !slots.data.includes(time)) setTime('') }, [slots.data, time])
   const next = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
@@ -47,7 +50,7 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
     e.preventDefault()
     run(async () => {
       try {
-        setDone(await rpc(session ? 'client_book' : 'public_book', { p_service: sid, p_start: `${date}T${time}:00`, p_name: name, p_phone: phone, p_request: request.current }))
+        setDone(await rpc('client_book_many', { p_services: ids, p_start: `${date}T${time}:00`, p_name: name, p_phone: phone, p_request: request.current }))
         window.scrollTo(0, 0)
       } catch (err) { slots.reload(); fail(err) }
     })
@@ -72,16 +75,17 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
           <a className="btn" href={ics(done, cfg.address)} download="cita-aleja-unas.ics">Guardar en mi calendario</a>
           {cfg.whatsapp && <a className="btn ghost" target="_blank" rel="noreferrer" href={waLink(cfg.whatsapp,
             `Hola, reservé ${done.service_name} para el ${fmtDate(done.starts_at)} a las ${fmtTime(done.starts_at)} (reserva #${done.id}). Soy ${done.client_name}.`)}>Avisar por WhatsApp</a>}
-          <button className="ghost" onClick={() => { setDone(undefined); setTime(''); setSid(undefined); setDate(''); request.current = crypto.randomUUID() }}>Reservar otra cita</button>
+          <button className="ghost" onClick={() => { setDone(undefined); setTime(''); setSids([]); setDate(''); request.current = crypto.randomUUID() }}>Reservar otra cita</button>
         </main>
       ) : (
-        <form className="booking" onSubmit={e => { e.preventDefault(); if (service && date && time) submit(e); else fail(new Error('Elige el servicio, el día y la hora.')) }}>
+        <form className="booking" onSubmit={e => { e.preventDefault(); if (some && date && time) submit(e); else fail(new Error('Elige el servicio, el día y la hora.')) }}>
           <main>
             <h1>Reserva tu cita</h1>
-            <h2>Servicio</h2>
+            <h2>Servicios</h2>
+            <p>Puedes marcar varios, hasta 5.</p>
             <div className="choices">
               {cfg.services.map(s => (
-                <button type="button" key={s.id} aria-pressed={s.id === sid} onClick={() => { setSid(s.id); setTime('') }}>
+                <button type="button" key={s.id} aria-pressed={ids.includes(s.id)} disabled={ids.length >= 5 && !ids.includes(s.id)} onClick={() => toggle(s.id)}>
                   <strong>{s.name}</strong><small>{money(s.price)}, {fmtDuration(s.duration_min)}</small>
                 </button>
               ))}
@@ -97,8 +101,8 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
             </div>
 
             <h2>Hora</h2>
-            {!service || !date ? <p>Elige el servicio y el día para ver las horas libres.</p> : slots.error ? <p role="alert">{slots.error}</p> :
-              !slots.data ? <p>Buscando horarios…</p> : slots.data.length === 0 ? <p>No quedan horas ese día para este servicio. Prueba otra fecha.</p> :
+            {!some || !date ? <p>Elige el servicio y el día para ver las horas libres.</p> : slots.error ? <p role="alert">{slots.error}</p> :
+              !slots.data ? <p>Buscando horarios…</p> : slots.data.length === 0 ? <p>No quedan horas seguidas ese día para lo que elegiste. Prueba otra fecha o quita un servicio.</p> :
                 groups.map(([label, list]) => list.length > 0 && (
                   <div key={label}>
                     <h3>{label}</h3>
@@ -113,15 +117,16 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
             </div>
           </main>
 
-          <aside className={'order' + (service ? ' has' : '')}>
+          <aside className={'order' + (some ? ' has' : '')}>
             <h2>Tu cita</h2>
-            {service && <>
+            {some && <>
               <dl>
-                <dt>Servicio</dt><dd>{service.name}</dd>
+                <dt>{chosen.length > 1 ? 'Servicios' : 'Servicio'}</dt><dd>{chosen.map(s => <span key={s.id} className="line">{s.name}</span>)}</dd>
+                <dt>Duración</dt><dd>{fmtDuration(duration)}</dd>
                 <dt>Día</dt><dd>{day || 'Por elegir'}</dd>
                 <dt>Hora</dt><dd>{time ? fmtTime(time) : 'Por elegir'}</dd>
               </dl>
-              <p className="total"><span>Valor</span><strong>{money(service.price)}</strong></p>
+              <p className="total"><span>Valor</span><strong>{money(price)}</strong></p>
             </>}
             <button className="btn" disabled={busy}>{busy ? 'Reservando…' : 'Confirmar reserva'}</button>
           </aside>
