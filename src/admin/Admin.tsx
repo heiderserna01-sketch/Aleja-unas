@@ -24,7 +24,7 @@ function Login({ recovering, onDone }: { recovering: boolean; onDone: () => void
         if (error) throw error
         toast('Contraseña actualizada'); onDone()
       } else if (forgot) {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin' })
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + import.meta.env.BASE_URL + 'admin' })
         if (error) throw error
         toast('Si el correo está registrado, te llegará un enlace para cambiar la contraseña.'); setForgot(false)
       } else {
@@ -58,7 +58,7 @@ function Bell() {
     if (last.current !== undefined && top && top.id > last.current) {
       toast(top.message); changed()
       if (window.Notification?.permission === 'granted')
-        navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('Aleja Uñas', { body: top.message, icon: '/icon-192.png' }))
+        navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('Aleja Uñas', { body: top.message, icon: import.meta.env.BASE_URL + 'icon-192.png' }))
     }
     last.current = top?.id ?? 0
   }, [data])
