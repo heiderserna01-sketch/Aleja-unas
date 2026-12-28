@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { fmtDuration, money, rpc, Service } from '../lib/api'
 import { changed, fail, Modal, toast, useBusy, useLoad } from '../lib/ui'
-import { Swatch } from '../public_site/Booking'
+import { Swatch } from '../public_site/shared'
 
 // Reduce la foto en el celular antes de guardarla.
 async function shrink(file: File) {

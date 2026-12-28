@@ -5,7 +5,9 @@ import '@fontsource/marcellus'
 import '@fontsource-variable/figtree'
 import './styles.css'
 import { configured } from './lib/api'
+import Home from './public_site/Home'
 import Booking from './public_site/Booking'
+import Account from './public_site/Account'
 import { ToastHost } from './lib/ui'
 
 const Admin = lazy(() => import('./admin/Admin'))
@@ -17,7 +19,9 @@ createRoot(document.getElementById('root')!).render(
         <Suspense fallback={<p className="center">Cargando…</p>}>
           <Routes>
             <Route path="/admin/*" element={<Admin />} />
-            <Route path="*" element={<Booking />} />
+            <Route path="/reservar" element={<Booking />} />
+            <Route path="/cuenta" element={<Account />} />
+            <Route path="*" element={<Home />} />
           </Routes>
         </Suspense>
         <ToastHost />
