@@ -39,16 +39,16 @@ function Form({ data }: { data: any }) {
 
 function Users() {
   const [email, setEmail] = useState('')
-  const [invite, setInvite] = useState<{ email: string; code: string }>()
+  const [invite, setInvite] = useState('')
   return (
     <section className="panel">
       <h2>Usuarios del panel</h2>
-      <p>Invita a otra persona. Ella entra a Administración, toca "Crear usuario" y escribe su correo, su contraseña y este código.</p>
-      <form className="fields" onSubmit={e => { e.preventDefault(); rpc<string>('admin_invite', { p_email: email }).then(code => { setInvite({ email, code }); setEmail('') }).catch(fail) }}>
+      <p>Invita a otra persona. Ella entra a Administración, toca "Crear usuario" y escribe este correo y su contraseña.</p>
+      <form className="fields" onSubmit={e => { e.preventDefault(); rpc('admin_invite', { p_email: email }).then(() => { setInvite(email); setEmail('') }).catch(fail) }}>
         <label className="wide">Correo de la persona<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <button className="btn wide">Crear invitación</button>
+        <button className="btn wide">Autorizar correo</button>
       </form>
-      {invite && <p className="summary" role="status">Código para {invite.email}: <strong>{invite.code}</strong>. Sirve una sola vez y vence en 7 días.</p>}
+      {invite && <p className="summary" role="status">{invite} queda autorizado por 24 horas. Debe crear su usuario antes de que venzan.</p>}
     </section>
   )
 }
