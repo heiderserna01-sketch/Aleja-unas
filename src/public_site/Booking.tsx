@@ -53,14 +53,30 @@ export default function Booking() {
     })
   }
 
+  const day = date ? fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long' }) : ''
+  const step = !service ? 1 : !date ? 2 : !time ? 3 : 4
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const pending = [['servicio', 'Elige un servicio'], ['fecha', 'Elige el día'], ['hora', 'Elige la hora'], ['datos', 'Completa tus datos']][step - 1]
+  const groups = [['Mañana', slots.data?.filter(t => t < '12:00') ?? []], ['Tarde', slots.data?.filter(t => t >= '12:00') ?? []]] as const
+
   return (
-    <div className="public">
-      <header className="brand">
-        <div className="fan" aria-hidden>{SHADES.slice(0, 5).map(c => <span key={c} style={{ background: c }} />)}</div>
-        <h1>{cfg.name}</h1>
-        {cfg.address && <p>{cfg.address}</p>}
+    <div className="site">
+      <header className="hero">
+        <div className="wrap">
+          <div>
+            <h1>{cfg.name}</h1>
+            <p>Elige tu servicio, el día y la hora. Reservas en línea y el spa te confirma la cita.</p>
+            <div className="hero-actions">
+              {!done && <button className="btn light" onClick={() => go('servicio')}>Reservar cita</button>}
+              {cfg.whatsapp && <a className="btn outline" target="_blank" rel="noreferrer" href={waLink(cfg.whatsapp, 'Hola, quiero información sobre sus servicios.')}>Escribir por WhatsApp</a>}
+            </div>
+            {cfg.address && <p className="address">{cfg.address}</p>}
+          </div>
+          <div className="fan" aria-hidden>{SHADES.slice(0, 5).map(c => <span key={c} style={{ backgroundColor: c }} />)}</div>
+        </div>
       </header>
 
+      <div className="public">
       {done ? (
         <main className="ticket">
           <h2>Tu cita quedó reservada</h2>
@@ -78,56 +94,84 @@ export default function Booking() {
           <button className="ghost" onClick={() => { setDone(undefined); setTime(''); setSid(undefined); setDate(''); request.current = crypto.randomUUID() }}>Reservar otra cita</button>
         </main>
       ) : (
-        <main>
-          <section>
-            <h2>¿Qué te quieres hacer?</h2>
-            <div className="services">
-              {cfg.services.map((s, i) => (
-                <button key={s.id} className="service" aria-pressed={s.id === sid} onClick={() => { setSid(s.id); setTime(''); next('fecha') }}>
-                  <Swatch s={s} i={i} />
-                  <span><strong>{s.name}</strong><small>{s.description}</small><span className="meta">{money(s.price)}<em>{fmtDuration(s.duration_min)}</em></span></span>
-                </button>
-              ))}
-              {!cfg.services.length && <p>Pronto publicaremos nuestros servicios.</p>}
-            </div>
-          </section>
-
-          {service && (
-            <section id="fecha">
-              <h2>Elige el día</h2>
-              <div className="days">
-                {days.map(d => (
-                  <button key={iso(d)} aria-pressed={iso(d) === date} onClick={() => { setDate(iso(d)); setTime(''); next('hora') }}>
-                    <small>{fmtDate(d, { weekday: 'short' })}</small><strong>{d.getDate()}</strong><small>{fmtDate(d, { month: 'short' })}</small>
+        <div className="booking">
+          <main>
+            <ol className="steps">
+              {['Servicio', 'Día', 'Hora', 'Datos'].map((t, i) => <li key={t} className={i + 1 < step ? 'ready' : ''} aria-current={i + 1 === step ? 'step' : undefined}><b>{i + 1}</b>{t}</li>)}
+            </ol>
+            <section id="servicio">
+              <h2>¿Qué te quieres hacer?</h2>
+              <div className="services">
+                {cfg.services.map((s, i) => (
+                  <button key={s.id} className="service" aria-pressed={s.id === sid} onClick={() => { setSid(s.id); setTime(''); next('fecha') }}>
+                    <Swatch s={s} i={i} />
+                    <span className="info"><strong>{s.name}</strong><small>{s.description}</small><em>{fmtDuration(s.duration_min)}</em></span>
+                    <span className="price">{money(s.price)}</span>
                   </button>
                 ))}
+                {!cfg.services.length && <p>Pronto publicaremos nuestros servicios.</p>}
               </div>
             </section>
-          )}
 
-          {service && date && (
-            <section id="hora">
-              <h2>Horas libres</h2>
-              {slots.error && <p role="alert">{slots.error}</p>}
-              {!slots.data ? <p>Buscando horarios…</p> : slots.data.length === 0 ? <p>No quedan horas ese día para este servicio. Prueba otra fecha.</p> :
-                <div className="slots">{slots.data.map(t => <button key={t} aria-pressed={t === time} onClick={() => { setTime(t); next('datos') }}>{fmtTime(t)}</button>)}</div>}
-            </section>
-          )}
+            {service && (
+              <section id="fecha">
+                <h2>Elige el día</h2>
+                <div className="days">
+                  {days.map(d => (
+                    <button key={iso(d)} aria-pressed={iso(d) === date} onClick={() => { setDate(iso(d)); setTime(''); next('hora') }}>
+                      <small>{fmtDate(d, { weekday: 'short' })}</small><strong>{d.getDate()}</strong><small>{fmtDate(d, { month: 'short' })}</small>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
 
-          {service && date && time && (
-            <form id="datos" onSubmit={submit}>
-              <h2>Tus datos</h2>
-              <p className="summary">{service.name}, {fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long' })} a las {fmtTime(time)} Valor: {money(service.price)}</p>
-              <label>Nombre completo<input required minLength={3} maxLength={80} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>
-              <label>Celular<input required type="tel" inputMode="tel" autoComplete="tel" pattern="[0-9+ \(\)\-]{7,18}" value={phone} onChange={e => setPhone(e.target.value)} /></label>
-              <label className="check"><input type="checkbox" required checked={ok} onChange={e => setOk(e.target.checked)} />Autorizo el uso de mis datos para gestionar mi cita.</label>
-              <button className="btn" disabled={busy}>{busy ? 'Reservando…' : 'Confirmar reserva'}</button>
-            </form>
-          )}
-        </main>
+            {service && date && (
+              <section id="hora">
+                <h2>Horas libres</h2>
+                {slots.error && <p role="alert">{slots.error}</p>}
+                {!slots.data ? <p>Buscando horarios…</p> : slots.data.length === 0 ? <p>No quedan horas ese día para este servicio. Prueba otra fecha.</p> :
+                  groups.map(([label, list]) => list.length > 0 && (
+                    <div key={label}>
+                      <h3>{label}</h3>
+                      <div className="slots">{list.map(t => <button key={t} aria-pressed={t === time} onClick={() => { setTime(t); next('datos') }}>{fmtTime(t)}</button>)}</div>
+                    </div>))}
+              </section>
+            )}
+
+            {service && date && time && (
+              <form id="datos" onSubmit={submit}>
+                <h2>Tus datos</h2>
+                <label>Nombre completo<input required minLength={3} maxLength={80} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>
+                <label>Celular<input required type="tel" inputMode="tel" autoComplete="tel" pattern="[0-9+ \(\)\-]{7,18}" value={phone} onChange={e => setPhone(e.target.value)} /></label>
+                <label className="check"><input type="checkbox" required checked={ok} onChange={e => setOk(e.target.checked)} />Autorizo el uso de mis datos para gestionar mi cita.</label>
+                <button className="btn" disabled={busy}>{busy ? 'Reservando…' : 'Confirmar reserva'}</button>
+              </form>
+            )}
+          </main>
+
+          <aside className={'order' + (service ? ' has' : '')}>
+            <h2>Tu cita</h2>
+            {service ? <>
+              <dl>
+                <dt>Servicio</dt><dd>{service.name}</dd>
+                <dt>Duración</dt><dd>{fmtDuration(service.duration_min)}</dd>
+                <dt>Día</dt><dd>{day || 'Por elegir'}</dd>
+                <dt>Hora</dt><dd>{time ? fmtTime(time) : 'Por elegir'}</dd>
+              </dl>
+              <p className="total"><span>Valor</span><strong>{money(service.price)}</strong></p>
+              <button className="btn" onClick={() => go(pending[0])}>{pending[1]}</button>
+            </> : <p className="empty">Elige un servicio para ver el resumen y el valor.</p>}
+          </aside>
+        </div>
       )}
       <Install />
-      <footer><Link to="/admin">Administración</Link></footer>
+      </div>
+      <footer className="foot">
+        <strong>{cfg.name}</strong>
+        {cfg.address && <span>{cfg.address}</span>}
+        <Link to="/admin">Administración</Link>
+      </footer>
     </div>
   )
 }
