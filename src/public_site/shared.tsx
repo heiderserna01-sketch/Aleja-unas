@@ -23,34 +23,14 @@ export function useSession() {
   return session
 }
 
-/** El servidor decide quién administra; aquí solo se usa para saber qué pantalla mostrar. */
-export const checkAdmin = () => rpc<boolean>('is_admin').catch(() => false)
-
-/** undefined mientras se averigua. */
-export function useIsAdmin(session: Session | null | undefined) {
-  const [admin, setAdmin] = useState<boolean>()
-  const uid = session?.user.id, loading = session === undefined
-  useEffect(() => {
-    if (loading) return
-    if (!uid) { setAdmin(false); return }
-    let live = true
-    setAdmin(undefined)
-    checkAdmin().then(v => { if (live) setAdmin(v) })
-    return () => { live = false }
-  }, [uid, loading])
-  return admin
-}
-
 export function Page({ cfg, open, children }: { cfg: Config; open?: boolean; children: React.ReactNode }) {
   const session = useSession()
-  const admin = useIsAdmin(session)
   return (
     <div className="site">
       <nav className="topbar">
         <Link to="/" className="brandlink">{cfg.name}</Link>
         {session ? <span className="who">
           <strong>{session.user.user_metadata?.name}</strong>
-          {admin && <Link to="/admin">Panel</Link>}
           <Link to="/cuenta">Mis citas</Link>
         </span> : session === null && <span className="who"><Link to="/cuenta">Ingresar</Link></span>}
       </nav>

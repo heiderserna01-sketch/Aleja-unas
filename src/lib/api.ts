@@ -1,8 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_KEY
 export const configured = Boolean(url && key)
-// Una sola app y una sola sesión: clientas y administración ingresan por el mismo lado.
-export const supabase = createClient(url || 'http://localhost', key || 'x')
+// El panel guarda su sesión aparte: entrar como administrador no cambia la cuenta de clienta, ni al revés.
+export const isAdminApp = location.pathname.startsWith(import.meta.env.BASE_URL + 'admin')
+export const supabase = createClient(url || 'http://localhost', key || 'x', isAdminApp ? { auth: { storageKey: 'aleja-admin-auth' } } : undefined)
 
 export async function rpc<T = any>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args)
