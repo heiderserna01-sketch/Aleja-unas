@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fmtDuration, money, rpc, Service } from '../lib/api'
+import { fmtDuration, money, rpc, Service, supabase } from '../lib/api'
 import { changed, fail, Modal, toast, useBusy, useLoad } from '../lib/ui'
 import { Swatch } from '../public_site/shared'
 
@@ -12,17 +12,29 @@ async function shrink(file: File) {
   return c.toDataURL('image/jpeg', 0.8)
 }
 
+// Las fotos van a Storage y el servicio guarda solo la dirección; así la página de reservas carga liviana.
+async function upload(photo: string) {
+  const path = crypto.randomUUID() + '.jpg'
+  const bucket = supabase.storage.from('fotos')
+  const { error } = await bucket.upload(path, await (await fetch(photo)).blob(), { contentType: 'image/jpeg', cacheControl: '31536000' })
+  if (error) throw new Error('No se pudo subir la foto. Intenta de nuevo.')
+  return bucket.getPublicUrl(path).data.publicUrl
+}
+
 function ServiceModal({ service, onClose }: { service: Partial<Service>; onClose: () => void }) {
   const [f, setF] = useState(service)
   const [busy, run] = useBusy()
   const done = (m: string) => { toast(m); changed(); onClose() }
   return (
     <Modal title={service.id ? 'Editar servicio' : 'Nuevo servicio'} onClose={onClose}>
-      <form className="fields" onSubmit={e => { e.preventDefault(); run(async () => { await rpc('admin_save_service', { p: f }); done('Servicio guardado') }) }}>
+      <form className="fields" onSubmit={e => { e.preventDefault(); run(async () => { const photo = f.photo?.startsWith('data:') ? await upload(f.photo) : f.photo
+        await rpc('admin_save_service', { p: { ...f, photo } }); done('Servicio guardado') }) }}>
         <label className="wide">Nombre<input required value={f.name ?? ''} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label className="wide">Descripción<textarea value={f.description ?? ''} onChange={e => setF({ ...f, description: e.target.value })} /></label>
         <label>Precio<input required type="number" min={0} step={500} value={f.price ?? ''} onChange={e => setF({ ...f, price: +e.target.value })} /></label>
         <label>Duración (min)<input required type="number" min={5} max={600} step={5} value={f.duration_min ?? ''} onChange={e => setF({ ...f, duration_min: +e.target.value })} /></label>
+        <label className="wide">Es para<select value={f.area ?? 'manos'} onChange={e => setF({ ...f, area: e.target.value as 'manos' | 'pies' })}>
+          <option value="manos">Manos (aparta mínimo 3 horas)</option><option value="pies">Pies (aparta mínimo 2 horas)</option></select></label>
         <label className="wide">Fotografía<input type="file" accept="image/*" onChange={e => { const file = e.target.files?.[0]; if (file) shrink(file).then(photo => setF(x => ({ ...x, photo }))).catch(() => fail('No se pudo leer esa imagen')) }} /></label>
         {f.photo && <div className="wide photo"><img src={f.photo} alt="Vista previa" /><button type="button" className="link" onClick={() => setF({ ...f, photo: null })}>Quitar foto</button></div>}
         <label className="check wide"><input type="checkbox" checked={f.active ?? true} onChange={e => setF({ ...f, active: e.target.checked })} />Activo (se puede reservar)</label>
@@ -40,11 +52,12 @@ export default function Services() {
     <>
       <div className="bar"><h1>Servicios</h1><button className="btn" onClick={() => setOpen({ active: true })}>Nuevo servicio</button></div>
       {error && <p role="alert">{error}</p>}
+      {data.some(s => s.active && !s.price) && <p className="notice">Hay servicios activos sin precio: las clientas ven "Precio a convenir".</p>}
       <div className="services">
         {data.map((s, i) => (
           <button key={s.id} className={'service' + (s.active ? '' : ' off')} onClick={() => setOpen(s)}>
             <Swatch s={s} i={i} />
-            <span><strong>{s.name}</strong><small>{s.active ? s.description : 'Inactivo'}</small><span className="meta">{money(s.price)}<em>{fmtDuration(s.duration_min)}</em></span></span>
+            <span><strong>{s.name}</strong><small>{s.active ? s.description : 'Inactivo'}</small><span className="meta">{s.price ? money(s.price) : 'Sin precio'}<em>{fmtDuration(s.duration_min)}</em></span></span>
           </button>))}
       </div>
       {open && <ServiceModal service={open} onClose={() => setOpen(undefined)} />}

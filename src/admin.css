@@ -1,0 +1,73 @@
+/* Panel de administración: herramienta de trabajo. Neutro, compacto y sin adornos.
+   La página de clientas tiene su propio estilo en client.css. */
+.admin,.login{--beige:#F4F5F7;--nude:#E6E8EC;--line:#D3D7DE;--rose:#2F4A7A;--blush:#EAF0FA;--pastel:#EEF0F4;--ink:#1B2130;--muted:#636B7B;--dark:#161B27;color:var(--ink)}
+body:has(.admin),body:has(.login){background:#F4F5F7}
+.admin h1,.admin h2,.admin h3,.admin figcaption,.login h1{font-family:'Figtree Variable',system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+.admin h1{font-size:1.5rem}.admin h2{font-size:1.1rem}.admin h3,.admin figcaption{font-size:.98rem}
+.admin .btn:not(.ghost):hover:not(:disabled),.login .btn:not(.ghost):hover:not(:disabled){background:#23395F;border-color:#23395F}
+.admin .btn,.admin button.ghost:not(.btn){min-height:40px;font-size:.88rem}
+
+.admin{grid-template-columns:232px minmax(0,1fr)}
+.admin nav{background:var(--dark);gap:2px}
+.admin .logo{font:700 1.05rem 'Figtree Variable',system-ui,sans-serif;padding:.2rem .8rem 1.2rem}
+.admin nav a{font-size:.92rem;font-weight:500;color:#B9C0CF}.admin nav a.active{background:var(--rose);color:#fff}
+.admin nav .out{color:#B9C0CF}
+.admin .content{width:100%;max-width:1240px;margin:0 auto}
+.admin .top{padding-bottom:.7rem;border-bottom:1px solid var(--line);margin-bottom:1rem}
+.admin .push{font-size:.85rem;color:var(--muted);background:var(--white);border:1px solid var(--nude);border-radius:8px;padding:.6rem .8rem}
+
+.admin .panel,.admin .calendar{border:1px solid var(--nude);border-radius:8px;box-shadow:0 1px 2px #161b270a}
+.admin .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;background:none;border:0;border-radius:0;overflow:visible}
+.admin .stats.money{grid-template-columns:repeat(4,minmax(0,1fr));background:none}
+.admin .stat,.admin .stats.money .stat{background:var(--white);border:1px solid var(--nude);border-radius:8px;box-shadow:0 1px 2px #161b270a}
+.admin .stats.money .stat{border-top:3px solid var(--rose)}
+.admin .stat span,.admin .stats.money span{font-size:.78rem;font-weight:600;color:var(--muted)}
+.admin .stat strong{font-size:1.4rem;font-weight:700;margin-top:.2rem}
+
+.admin table{font-size:.89rem}.admin th{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--pastel)}
+.admin tbody tr:hover{background:var(--blush)}
+.admin .panel.scroll{padding:0}.admin .panel.scroll th,.admin .panel.scroll td{padding:.7rem 1rem}
+.admin .panel.scroll>h3,.admin .panel.scroll>p{margin:0;padding:.9rem 1rem}
+.admin input[type=search]{margin-bottom:.2rem}
+.admin .seg button[aria-pressed=true]{background:var(--rose)}
+.admin .tag{border-radius:4px}
+.admin .day{border-bottom-color:var(--nude)}
+.admin dialog{border-radius:10px;background:var(--beige)}
+
+.admin .services{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.admin .service{border-radius:8px}
+.admin .hourtoggles button{border-radius:6px;border-color:var(--line)}
+.admin .hourtoggles button.off{background:var(--dark);border-color:var(--dark)}
+.admin .hourtoggles button.taken{background:var(--blush)}
+
+@media (max-width:800px){
+  .admin nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;position:static}
+  .admin nav a,.admin nav .out{text-align:center;padding:.55rem .2rem;font-size:.82rem;margin:0}
+  .admin .stats,.admin .stats.money{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.admin .closed{background:repeating-linear-gradient(45deg,#e9ebef 0 6px,#f4f5f7 6px 12px)}
+
+/* Femenino y alegre, sin dejar de ser una herramienta: rosa suave, esquinas redondas. */
+.admin,.login{--beige:#FFF7F9;--nude:#F6DEE6;--line:#EBC9D4;--rose:#B4516D;--blush:#FCE4EA;--pastel:#FDEEF2;--ink:#3F272D;--muted:#80666D;--dark:#6E2F45;
+  --butterfly:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath d='M31 24C26 9 12 0 5 4S3 22 11 26c-7 3-8 13-2 18s18 3 22-12zM33 24C38 9 52 0 59 4s2 18-6 22c7 3 8 13 2 18s-18 3-22-12z'/%3E%3Crect x='30.6' y='14' width='2.8' height='30' rx='1.4'/%3E%3C/svg%3E")}
+body:has(.admin),body:has(.login){background:#FFF7F9}
+.admin .btn:not(.ghost):hover:not(:disabled),.login .btn:not(.ghost):hover:not(:disabled){background:#9A4059;border-color:#9A4059}
+.admin .btn,.admin button.ghost:not(.btn),.login .btn,.admin .seg,.admin .seg button{border-radius:999px}
+.admin nav{background:linear-gradient(180deg,#8E3B55,#5F2A3E)}
+.admin nav a,.admin nav .out{color:#FBE3EA}.admin nav a{border-radius:999px}.admin nav a.active{background:#fff;color:#8E3B55;font-weight:700}
+.admin .logo::before,.login h1::before{content:'';display:inline-block;background:currentColor;-webkit-mask:var(--butterfly) center/contain no-repeat;mask:var(--butterfly) center/contain no-repeat}
+.admin .logo::before{width:22px;height:18px;margin-right:.45rem;vertical-align:-2px}
+.login h1::before{display:block;width:52px;height:42px;margin:0 auto .6rem;background:var(--rose)}
+.admin .panel,.admin .calendar,.admin .stat,.admin .stats.money .stat,.admin .service,.admin .push,.admin dialog{border-radius:18px}
+.admin .stat,.admin .panel,.admin .calendar{box-shadow:0 12px 28px -24px #A8435F}
+.admin .stats.money .stat{border:0;background:linear-gradient(135deg,#FCE4EA,#F9D3DC)}
+.admin .stats.money span{color:#8E3B55}
+.admin .nail{border-radius:50%}
+.admin input:not([type=checkbox]),.admin select,.admin textarea,.login input{border-radius:14px}
+.admin .hourtoggles button{border-radius:999px}
+.admin .closed{background:repeating-linear-gradient(45deg,#FBEAEF 0 6px,#FFF7F9 6px 12px)}
+.admin .logo{display:flex;align-items:center;gap:.55rem}
+.admin .logo::before{width:38px;height:38px;margin:0;border-radius:50%;-webkit-mask:none;mask:none;background:url('/logo.svg') center/86% no-repeat #fff}
+.login h1::before{width:96px;height:96px;-webkit-mask:none;mask:none;background:url('/logo.svg') center/contain no-repeat}
+@media (max-width:800px){.admin .logo{display:none}}
+.admin .month button[aria-pressed=true]{border:2px solid var(--rose);background:var(--blush)}

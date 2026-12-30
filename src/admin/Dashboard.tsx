@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Appt, fmtDate, fmtTime, iso, money, rpc, STATUS } from '../lib/api'
-import { useLoad } from '../lib/ui'
+import { changed, toast, useBusy, useLoad } from '../lib/ui'
 import { Bars, group, Report, Stat, useRange } from './shared'
 import ApptModal from './ApptModal'
 
@@ -12,6 +12,10 @@ export default function Dashboard() {
   const { from, to, picker } = useRange('week')
   const rep = useLoad<Report>(() => rpc('admin_report', { p_from: from, p_to: to }), [from, to])
   const [open, setOpen] = useState<Appt>()
+  const [busy, run] = useBusy()
+  const confirmAppt = (a: Appt) => run(async () => {
+    await rpc('admin_set_status', { p_id: a.id, p_status: 'confirmed' }); toast('Cita confirmada'); changed()
+  })
   const d = dash.data, r = rep.data, t = day.data
   if (dash.error) return <p role="alert">{dash.error}</p>
   if (!d || !r || !t) return <p>Cargando…</p>
@@ -40,7 +44,8 @@ export default function Dashboard() {
           <li key={a.id}><button className="row" onClick={() => setOpen(a)}>
             <span><strong>{a.client_name}</strong><small>{a.service_name}</small></span>
             <span>{fmtDate(a.starts_at)}, {fmtTime(a.starts_at)}<small className={'tag ' + a.status}>{STATUS[a.status]}</small></span>
-          </button></li>))}</ul>
+          </button>
+          {a.status === 'pending' && <button className="btn" disabled={busy} onClick={() => confirmAppt(a)}>Confirmar</button>}</li>))}</ul>
       </section>
 
       <div className="bar"><h2>Resumen del periodo</h2>{picker}</div>

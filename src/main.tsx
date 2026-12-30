@@ -4,14 +4,16 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import '@fontsource/marcellus'
 import '@fontsource-variable/figtree'
 import './styles.css'
-import { configured } from './lib/api'
+import './client.css'
+import './admin.css'
+import { configured, isAdminApp } from './lib/api'
 import Home from './public_site/Home'
 import Booking from './public_site/Booking'
 import Account from './public_site/Account'
 import { ToastHost } from './lib/ui'
 
 // El panel se instala como app aparte, para que abra directo en /admin (necesario para los avisos en iPhone).
-if (location.pathname.startsWith(import.meta.env.BASE_URL + 'admin')) {
+if (isAdminApp) {
   document.querySelector('link[rel=manifest]')?.setAttribute('href', import.meta.env.BASE_URL + 'manifest-admin.webmanifest')
   document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content', 'Aleja Admin')
 }

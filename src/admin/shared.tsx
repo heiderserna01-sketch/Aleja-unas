@@ -43,12 +43,12 @@ export function Bars({ title, data, isMoney }: { title: string; data: { label: s
       <figcaption>{title}</figcaption>
       <ResponsiveContainer width="100%" height={230}>
         <BarChart data={data} margin={{ left: 0, right: 8 }}>
-          <CartesianGrid vertical={false} stroke="#EADFD6" />
+          <CartesianGrid vertical={false} stroke="var(--nude)" />
           <XAxis dataKey="label" tickLine={false} fontSize={12} />
           <YAxis width={isMoney ? 52 : 30} allowDecimals={false} tickLine={false} axisLine={false} fontSize={12}
             tickFormatter={v => isMoney && v >= 1000 ? (v >= 1e6 ? v / 1e6 + ' M' : v / 1000 + ' k') : v} />
-          <Tooltip formatter={v => [f(Number(v)), isMoney ? 'Ingresos' : 'Citas']} cursor={{ fill: '#FCE4EA' }} />
-          <Bar dataKey="value" fill="#B4516D" radius={[10, 10, 0, 0]} maxBarSize={38} />
+          <Tooltip formatter={v => [f(Number(v)), isMoney ? 'Ingresos' : 'Citas']} cursor={{ fill: 'var(--blush)' }} />
+          <Bar dataKey="value" fill="var(--rose)" radius={[4, 4, 0, 0]} maxBarSize={38} />
         </BarChart>
       </ResponsiveContainer>
     </figure>

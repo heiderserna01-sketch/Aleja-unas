@@ -1,0 +1,81 @@
+/* Página de clientas: vitrina para reservar. Cálida y amplia. El panel va en admin.css. */
+.site .section-title,.site .booking h1,.site .account h1{text-align:center}
+.site .booking h1{margin-bottom:1.5rem}
+.site .booking main>h2{display:flex;align-items:center;gap:.8rem;font-size:1.35rem}
+.site .booking main>h2::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.site .choices{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.site .choices button{position:relative;text-align:left;padding:.9rem 2.6rem .9rem 1rem;border-radius:10px}
+.site .choices button::after{content:'';position:absolute;right:.9rem;top:50%;width:18px;height:18px;margin-top:-9px;border:1.5px solid var(--line);border-radius:50%}
+.site .choices button[aria-pressed=true]::after{border:5px solid var(--rose);background:#fff}
+.site .days button{border-radius:10px}
+.site .days,.site .slots{scrollbar-width:thin}
+.site .slots button{font-weight:600;font-size:.9rem}
+
+.site .account.wide .list{display:grid;gap:.7rem}
+.site .account.wide .list li{background:var(--white);border:1px solid var(--nude);border-radius:10px;padding:1rem}
+.site .account.wide .list li.appt>span{flex:1 1 200px}
+.site .account.wide .appt-actions{border-top:1px solid var(--nude);padding-top:.7rem}
+.site .account.wide h2{font-size:1.15rem;margin:1.2rem 0 0}
+.site .push{font-size:.85rem;color:var(--muted);text-align:center;margin:0}
+form.account{background:var(--white);border:1px solid var(--nude);border-radius:12px;padding:1.6rem 1.4rem}
+
+/* Rosa de la marca. */
+body:has(.site){background:#FFF6F8}
+.site{--beige:#FFF6F8;--nude:#F8DDE4;--line:#EBC4CF;--rose:#B4516D;--blush:#FCE4EA;--pastel:#F9D3DC;--ink:#3F272D;--muted:#7D666A;color:var(--ink);
+  --butterfly:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath d='M31 24C26 9 12 0 5 4S3 22 11 26c-7 3-8 13-2 18s18 3 22-12zM33 24C38 9 52 0 59 4s2 18-6 22c7 3 8 13 2 18s-18 3-22-12z'/%3E%3Crect x='30.6' y='14' width='2.8' height='30' rx='1.4'/%3E%3Cpath d='M32 16L25 5M32 16l7-11' stroke='black' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")}
+.site .btn:not(.ghost):not(.light):not(.outline):hover:not(:disabled){background:#9A4059;border-color:#9A4059}
+.site .hero{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(120% 140% at 85% 10%,#FDE8ED 0%,#F9D3DC 65%);color:var(--ink);border-bottom:3px solid #B08D57}
+.site .hero p{color:#6B424E}.site .eyebrow{color:var(--rose)}
+.site .btn.light{background:var(--rose);border-color:var(--rose);color:#fff}
+.site .btn.outline{background:#fff;border-color:var(--rose);color:var(--rose)}
+.site .foot{background:#F9D3DC;color:#6B424E}.site .foot strong{color:var(--ink)}
+
+/* Mariposas: solo adorno, no se pueden tocar. */
+.site .hero::before,.site .hero::after,.site .hero .wrap::after,.site .foot::before,.site .booking h1::before,.site .account h1::before,.site .section-title::after{
+  content:'';display:block;pointer-events:none;background:var(--rose);-webkit-mask:var(--butterfly) center/contain no-repeat;mask:var(--butterfly) center/contain no-repeat}
+.site .hero::before,.site .hero::after,.site .hero .wrap::after{position:absolute;z-index:-1}
+.site .hero::before{width:120px;height:98px;right:9%;top:22%;opacity:.55;rotate:14deg;animation:aleteo 5s ease-in-out infinite}
+.site .hero::after{width:64px;height:52px;right:27%;bottom:14%;opacity:.4;rotate:-18deg;animation:aleteo 6s ease-in-out -2s infinite}
+.site .hero .wrap::after{width:40px;height:33px;right:5%;bottom:24%;opacity:.45;rotate:28deg;animation:aleteo 4s ease-in-out -1s infinite}
+.site .booking h1::before,.site .account h1::before,.site .foot::before{width:34px;height:28px;margin:0 auto .4rem}
+.site .section-title::after{width:30px;height:24px;margin:.3rem auto 0;opacity:.7}
+@keyframes aleteo{50%{translate:0 -9px;scale:.92 1}}
+@media (max-width:600px){
+  .site .hero::before{width:62px;height:51px;right:5%;top:1.2rem}
+  .site .hero::after{width:36px;height:30px;right:8%;bottom:1rem}
+  .site .hero .wrap::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){.site .hero::before,.site .hero::after,.site .hero .wrap::after{animation:none}}
+.site .seg button[aria-pressed=true]{background:var(--rose)}
+
+/* Femenino y alegre: formas redondas, degradados y más movimiento. */
+body:has(.site){background:linear-gradient(180deg,#FFF6F8,#FFEFF4 50%,#FFF6F8) fixed}
+.site .btn,.site button.ghost:not(.btn),.site .who a,.site .wpp,.site .seg,.site .seg button{border-radius:999px}
+.site .btn:not(.ghost):not(.outline){background:linear-gradient(135deg,#C8607E,#A8435F);border-color:transparent;box-shadow:0 10px 20px -12px #A8435F}
+.site .btn:not(.ghost):not(.outline):hover:not(:disabled){background:#9A4059}
+.site .hero{background:radial-gradient(60% 90% at 90% 0%,#FFF1D9 0%,transparent 70%),radial-gradient(80% 120% at 0% 100%,#F6C6D8 0%,transparent 70%),#FBDDE6;border-bottom:0;border-radius:0 0 36px 36px;padding-bottom:4rem}
+.site .how{border:0;background:none;gap:.6rem}
+.site .how li{background:#fff;border:0;border-radius:22px;box-shadow:0 12px 26px -20px #A8435F}
+.site .how b{width:34px;height:34px;background:linear-gradient(135deg,#C8607E,#A8435F);color:#fff}
+.site .service,.site .choices button,.site .account.wide .list li,.site .order,.site .ticket,form.account{border-radius:22px;border-color:#F8DDE4;box-shadow:0 14px 30px -24px #A8435F}
+.site .service{transition:translate .15s,box-shadow .15s}.site .service:hover{translate:0 -3px;box-shadow:0 18px 34px -20px #A8435F99}
+.site .nail{border-radius:50%}
+.site .nail.mono{color:#A8435F!important;background:linear-gradient(135deg,#FCE4EA,#F6C6D8)}
+.site .service:nth-child(3n+2) .nail.mono{background:linear-gradient(135deg,#FFF1D9,#F9D3DC)}
+.site .service:nth-child(3n) .nail.mono{background:linear-gradient(135deg,#F3E1F5,#F9D3DC)}
+.site .price{color:#A8435F;font-size:1.05rem}
+.site .choices button[aria-pressed=true]{background:#FCE4EA;border-color:var(--rose)}
+.site .days button,.site .slots button{border-radius:18px}
+.site .days button[aria-pressed=true],.site .slots button[aria-pressed=true]{background:linear-gradient(135deg,#C8607E,#A8435F);border-color:transparent}
+.site input:not([type=checkbox]),.site textarea{border-radius:16px}
+.site .foot{border-radius:36px 36px 0 0}
+.site .section-title::after,.site .booking h1::before,.site .account h1::before{animation:aleteo 3.5s ease-in-out infinite}
+.site .booking h1,.site .account h1,.site .section-title{position:relative}
+.site main.public{position:relative;isolation:isolate}
+.site main.public::before,.site main.public::after{content:'';position:absolute;z-index:-1;pointer-events:none;background:#D98BA3;-webkit-mask:var(--butterfly) center/contain no-repeat;mask:var(--butterfly) center/contain no-repeat;opacity:.3}
+.site main.public::before{width:70px;height:57px;left:-.2rem;top:38%;rotate:-20deg;animation:aleteo 6s ease-in-out infinite}
+.site main.public::after{width:52px;height:42px;right:0;top:70%;rotate:22deg;animation:aleteo 5s ease-in-out -2s infinite}
+@media (prefers-reduced-motion:reduce){.site *,.site *::before,.site *::after{animation:none!important}}
+.site{overflow-x:clip}
+.site .foot::before{width:64px;height:64px;-webkit-mask:none;mask:none;border-radius:50%;background:url('/logo.svg') center/84% no-repeat #fff}

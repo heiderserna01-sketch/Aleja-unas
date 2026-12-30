@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Appt, fmtDate, fmtTime, iso, Method, METHOD, money, rpc, Service, Status, STATUS, waLink, waText } from '../lib/api'
+import { Appt, cancelledBy, fmtDate, fmtTime, iso, Method, METHOD, money, rpc, Service, Status, STATUS, waLink, waText } from '../lib/api'
 import { changed, Modal, toast, useBusy, useLoad } from '../lib/ui'
 
 const ACTION: Record<string, string> = { INSERT: 'Creada', UPDATE: 'Modificada', DELETE: 'Eliminada' }
@@ -53,7 +53,7 @@ export default function ApptModal({ appt, date, onClose }: { appt?: Appt; date?:
   return (
     <Modal title={id ? `Cita #${id}` : 'Nueva cita'} onClose={onClose}>
       {a && id && <>
-        <p><span className={'tag ' + a.status}>{STATUS[a.status]}</span> {a.source === 'web' && 'Reservada por la web'}</p>
+        <p><span className={'tag ' + a.status}>{STATUS[a.status]}</span> {a.source === 'web' && 'Reservada por la web'}{a.status === 'cancelled' && ` · ${cancelledBy(a)}`}</p>
         <div className="actions">
           {a.status !== 'confirmed' && a.status !== 'completed' && <button className="btn" disabled={busy} onClick={() => status('confirmed')}>Confirmar</button>}
           {a.status !== 'completed' && a.status !== 'cancelled' && <button className="btn" disabled={busy} onClick={() => status('completed')}>Marcar completada</button>}

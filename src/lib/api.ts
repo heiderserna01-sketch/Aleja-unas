@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_KEY
 export const configured = Boolean(url && key)
-export const supabase = createClient(url || 'http://localhost', key || 'x')
+// El panel guarda su sesión aparte: entrar como administrador no cambia la cuenta de clienta, ni al revés.
+export const isAdminApp = location.pathname.startsWith(import.meta.env.BASE_URL + 'admin')
+export const supabase = createClient(url || 'http://localhost', key || 'x', isAdminApp ? { auth: { storageKey: 'aleja-admin-auth' } } : undefined)
 
 export async function rpc<T = any>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args)
@@ -14,10 +16,10 @@ export type Method = 'cash' | 'transfer' | 'card' | 'other'
 export const STATUS: Record<Status, string> = { pending: 'Pendiente', confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada' }
 export const METHOD: Record<Method, string> = { cash: 'Efectivo', transfer: 'Transferencia', card: 'Tarjeta', other: 'Otros' }
 
-export interface Service { id: number; name: string; description: string; price: number; duration_min: number; active?: boolean; photo: string | null }
+export interface Service { id: number; name: string; description: string; price: number; duration_min: number; active?: boolean; area?: 'manos' | 'pies'; photo: string | null }
 export interface Appt {
   id: number; client_id: number; service_id: number; client_name: string; service_name: string; phone: string
-  starts_at: string; ends_at: string; duration_min: number; price: number; discount: number; paid: number
+  starts_at: string; ends_at: string; duration_min: number; price: number; discount: number; paid: number; cancelled_by?: string | null
   status: Status; notes: string; source: 'web' | 'admin'
 }
 
@@ -34,6 +36,8 @@ export const fmtTime = (s: string) => {
   const [h, m] = t.split(':').map(Number)
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`
 }
+/** Un servicio sin precio no es gratis: se acuerda con el spa. */
+export const price = (n: number) => n ? money(n) : 'Precio a convenir'
 export const fmtDuration = (m: number) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`
 export const waLink = (phone: string, text: string) => {
   const d = phone.replace(/\D/g, '')
@@ -49,3 +53,5 @@ export const waText = (a: Appt, kind: 'confirm' | 'remind' | 'cancel' | 'move') 
     move: `Tu cita de ${a.service_name} quedó reprogramada para el ${when}.`,
   }[kind]
 }
+
+export const cancelledBy = (a: Appt) => a.cancelled_by ? `Cancelada por ${a.cancelled_by}` : 'Cancelada (sin dato de quién)'

@@ -55,7 +55,8 @@ function Login({ recovering, onDone }: { recovering: boolean; onDone: () => void
       <button className="btn" disabled={busy}>{recovering ? 'Guardar contraseña' : creating ? 'Crear usuario' : forgot ? 'Enviar enlace' : 'Iniciar sesión'}</button>
       {!recovering && !forgot && <button type="button" className="btn ghost" onClick={() => setCreating(!creating)}>{creating ? 'Ya tengo usuario' : 'Crear usuario'}</button>}
       {!recovering && !creating && <button type="button" className="link" onClick={() => setForgot(!forgot)}>{forgot ? 'Volver' : 'Olvidé mi contraseña'}</button>}
-      <Link to="/">Ir a la página de reservas</Link>
+      {/* Recarga completa: el panel y la página de clientas usan sesiones distintas. */}
+      <a href={import.meta.env.BASE_URL}>Ir a la página de reservas</a>
     </form>
   )
 }

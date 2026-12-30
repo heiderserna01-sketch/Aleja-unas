@@ -2,8 +2,9 @@ import { PushButton } from '../lib/push'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { addDays, asDate, fmtDate, fmtDuration, fmtTime, iso, money, rpc, waLink } from '../lib/api'
+import { addDays, asDate, fmtDate, fmtDuration, fmtTime, iso, price as priceText, rpc, waLink } from '../lib/api'
 import { fail, useBusy, useLoad } from '../lib/ui'
+import { Link } from 'react-router-dom'
 import { Config, Page, useConfig, useSession } from './shared'
 
 interface Done { id: number; service_name: string; starts_at: string; ends_at: string; price: number; client_name: string }
@@ -45,6 +46,8 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
   const chosen = sids.flatMap(id => cfg.services.find(s => s.id === id) ?? [])
   const ids = chosen.map(s => s.id), some = ids.length > 0
   const duration = chosen.reduce((t, s) => t + s.duration_min, 0), price = chosen.reduce((t, s) => t + s.price, 0)
+  const unpriced = chosen.some(s => !s.price)
+  const total = priceText(price) + (price && unpriced ? ' + a convenir' : '')
   const toggle = (id: number) => { setSids(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id].slice(0, 5)); setTime('') }
   const slots = useLoad<string[] | null>(() => some && date ? rpc('public_slots_many', { p_services: ids, p_date: date }) : Promise.resolve(null), [ids.join(), date], 15000)
 
@@ -78,13 +81,14 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
             <dt>Servicio</dt><dd>{done.service_name}</dd>
             <dt>Fecha</dt><dd>{fmtDate(done.starts_at, { weekday: 'long', day: 'numeric', month: 'long' })}</dd>
             <dt>Hora</dt><dd>{fmtTime(done.starts_at)} a {fmtTime(done.ends_at)}</dd>
-            <dt>Valor</dt><dd>{money(done.price)}</dd>
+            <dt>Valor</dt><dd>{priceText(done.price)}</dd>
             <dt>Reserva</dt><dd>#{done.id}</dd>
           </dl>
           <a className="btn" target="_blank" rel="noreferrer" href={googleCalendar(done, cfg.address)}>Guardar en Google Calendar</a>
           <a className="btn ghost" href={ics(done, cfg.address)} download="cita-aleja-unas.ics">Otro calendario (iPhone, Outlook)</a>
           {cfg.whatsapp && <a className="btn ghost" target="_blank" rel="noreferrer" href={waLink(cfg.whatsapp,
             `Hola, reservé ${done.service_name} para el ${fmtDate(done.starts_at)} a las ${fmtTime(done.starts_at)} (reserva #${done.id}). Soy ${done.client_name}.`)}>Avisar por WhatsApp</a>}
+          <Link className="btn ghost" to="/cuenta">Ver mis citas</Link>
           <button className="ghost" onClick={() => { setDone(undefined); setTime(''); setSids([]); setDate(''); request.current = crypto.randomUUID() }}>Reservar otra cita</button>
         </main>
       ) : (
@@ -96,7 +100,7 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
             <div className="choices">
               {cfg.services.map(s => (
                 <button type="button" key={s.id} aria-pressed={ids.includes(s.id)} disabled={ids.length >= 5 && !ids.includes(s.id)} onClick={() => toggle(s.id)}>
-                  <strong>{s.name}</strong><small>{money(s.price)}, {fmtDuration(s.duration_min)}</small>
+                  <strong>{s.name}</strong><small>{priceText(s.price)}, {fmtDuration(s.duration_min)}</small>
                 </button>
               ))}
             </div>
@@ -136,7 +140,7 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
                 <dt>Día</dt><dd>{day || 'Por elegir'}</dd>
                 <dt>Hora</dt><dd>{time ? fmtTime(time) : 'Por elegir'}</dd>
               </dl>
-              <p className="total"><span>Valor</span><strong>{money(price)}</strong></p>
+              <p className="total"><span>Valor</span><strong>{total}</strong></p>
             </>}
             <button className="btn" disabled={busy}>{busy ? 'Reservando…' : 'Confirmar reserva'}</button>
           </aside>

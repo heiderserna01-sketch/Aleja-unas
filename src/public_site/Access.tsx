@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/api'
 import { toast, useBusy } from '../lib/ui'
 
@@ -6,6 +7,9 @@ export default function Access() {
   const [register, setRegister] = useState(false)
   const [f, setF] = useState({ name: '', phone: '', email: '', password: '' })
   const [busy, run] = useBusy()
+  const navigate = useNavigate()
+  // Al entrar, la clienta va directo a elegir servicios, no a sus citas.
+  const toServices = () => navigate('/reservar', { replace: true })
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value })
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -14,15 +18,17 @@ export default function Access() {
         const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { name: f.name.trim(), phone: f.phone } } })
         if (error?.message.includes('already registered')) {
           // Ya tenía cuenta: si la contraseña es la suya, entra directo.
-          if (!(await supabase.auth.signInWithPassword({ email: f.email, password: f.password })).error) return
+          if (!(await supabase.auth.signInWithPassword({ email: f.email, password: f.password })).error) return toServices()
           setRegister(false); setF({ ...f, password: '' })
           throw new Error('Ya tienes una cuenta con ese correo. Escribe tu contraseña para ingresar.')
         }
         if (error || !data.session) throw new Error('No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.')
         toast('Cuenta creada')
+        toServices()
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password })
         if (error) throw new Error('Correo o contraseña incorrectos')
+        toServices()
       }
     })
   }

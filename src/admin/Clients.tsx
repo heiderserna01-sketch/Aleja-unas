@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Appt, fmtDate, fmtTime, money, rpc, STATUS } from '../lib/api'
+import { Appt, fmtDate, fmtTime, money, rpc, STATUS, waLink } from '../lib/api'
 import { changed, Modal, toast, useBusy, useLoad } from '../lib/ui'
 
 interface Client { id?: number; full_name: string; phone: string; email: string; notes: string; created_at?: string; spent?: number; visits?: number; last_visit?: string | null }
@@ -20,6 +20,8 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
         <label className="wide">Correo<input type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         <label className="wide">Observaciones<textarea value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
         <button className="btn wide" disabled={busy}>Guardar cliente</button>
+        {client.id && <button type="button" className="btn ghost wide" disabled={busy} onClick={() => confirm(`¿Eliminar a ${client.full_name}? Dejará de aparecer en tu lista de clientes.`) && run(async () => {
+          await rpc('admin_delete_client', { p_id: client.id }); toast('Cliente eliminado'); changed(); onClose() })}>Eliminar cliente</button>}
       </form>
       {client.id && <><h3>Historial de citas</h3>
         <ul className="list">{hist.data?.map(a => <li key={a.id}><span>{a.service_name}<small>{fmtDate(a.starts_at, { day: 'numeric', month: 'short', year: 'numeric' })}, {fmtTime(a.starts_at)}</small></span><span className={'tag ' + a.status}>{STATUS[a.status]}</span></li>)}</ul></>}
@@ -38,7 +40,7 @@ export default function Clients() {
       {error && <p role="alert">{error}</p>}
       <div className="panel scroll">
         <table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Citas</th><th>Total pagado</th><th>Última visita</th></tr></thead>
-          <tbody>{data.map(c => <tr key={c.id}><td><button className="link" onClick={() => setOpen(c)}>{c.full_name}</button></td><td>{c.phone}</td><td>{c.visits}</td><td>{money(c.spent!)}</td><td>{c.last_visit ? fmtDate(c.last_visit) : 'Sin visitas'}</td></tr>)}</tbody></table>
+          <tbody>{data.map(c => <tr key={c.id}><td><button className="link" onClick={() => setOpen(c)}>{c.full_name}</button></td><td><a target="_blank" rel="noreferrer" href={waLink(c.phone, `Hola ${c.full_name.split(' ')[0]}, te escribimos de Aleja Uñas.`)}>{c.phone}</a></td><td>{c.visits}</td><td>{money(c.spent!)}</td><td>{c.last_visit ? fmtDate(c.last_visit) : 'Sin visitas'}</td></tr>)}</tbody></table>
         {!data.length && <p>{q ? 'Nadie coincide con la búsqueda.' : 'Los clientes aparecen aquí al reservar.'}</p>}
       </div>
       {open && <ClientModal client={open} onClose={() => setOpen(undefined)} />}
