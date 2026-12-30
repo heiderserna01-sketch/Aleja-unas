@@ -1,5 +1,5 @@
 // Guarda la aplicación para que abra rápido y sin conexión. Los datos (Supabase) nunca se guardan.
-const CACHE = 'aleja-v3'
+const CACHE = 'aleja-v4'
 const BASE = new URL('./', self.location).pathname
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.add(BASE + 'index.html')).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())))

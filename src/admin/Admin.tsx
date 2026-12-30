@@ -55,8 +55,7 @@ function Login({ recovering, onDone }: { recovering: boolean; onDone: () => void
       <button className="btn" disabled={busy}>{recovering ? 'Guardar contraseña' : creating ? 'Crear usuario' : forgot ? 'Enviar enlace' : 'Iniciar sesión'}</button>
       {!recovering && !forgot && <button type="button" className="btn ghost" onClick={() => setCreating(!creating)}>{creating ? 'Ya tengo usuario' : 'Crear usuario'}</button>}
       {!recovering && !creating && <button type="button" className="link" onClick={() => setForgot(!forgot)}>{forgot ? 'Volver' : 'Olvidé mi contraseña'}</button>}
-      {/* Recarga completa: el panel y la página de clientas usan sesiones distintas. */}
-      <a href={import.meta.env.BASE_URL}>Ir a la página de reservas</a>
+      <Link to="/">Ir a la página de reservas</Link>
     </form>
   )
 }
@@ -120,7 +119,7 @@ export default function Admin() {
   if (session === undefined) return <p className="center">Cargando…</p>
   if (!session || recovering) return <Login recovering={recovering && !!session} onDone={() => setRecovering(false)} />
   if (admin === undefined) return <p className="center">Cargando…</p>
-  if (!admin) return <div className="center"><p>Esta cuenta no tiene permiso de administración. Pide a un administrador que autorice tu correo, cierra sesión y toca "Crear usuario".</p><button className="btn" onClick={() => signOut()}>Cerrar sesión</button></div>
+  if (!admin) return <div className="center"><p>Esta cuenta no tiene permiso de administración. Pide a un administrador que autorice tu correo, cierra sesión y toca "Crear usuario".</p><Link to="/">Volver a la página de reservas</Link><button className="btn" onClick={() => signOut()}>Cerrar sesión</button></div>
   return (
     <div className="admin">
       <nav>
@@ -129,7 +128,7 @@ export default function Admin() {
         <button className="link out" onClick={() => signOut()}>Cerrar sesión</button>
       </nav>
       <div className="content">
-        <div className="top"><Link to="/" target="_blank">Página de reservas</Link><Bell /></div>
+        <div className="top"><Link to="/">Página de reservas</Link><Bell /></div>
         <PushButton what="saber cuando entre una reserva" />
         <Routes>
           <Route index element={<Dashboard />} />

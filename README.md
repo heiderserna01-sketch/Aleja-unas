@@ -5,6 +5,8 @@ PWA (Android e iOS) para reservas y administración de un spa de uñas. React + 
 - `/` página pública de reservas
 - `/admin` panel: inicio, agenda, clientes, servicios, finanzas, reportes y ajustes
 
+Es una sola app: al ingresar (o al abrirla) con una cuenta de administración se abre el panel. El permiso lo valida la base de datos.
+
 ## Puesta en marcha
 
 1. **Base de datos.** En un proyecto Supabase nuevo, ejecuta `supabase/migrations/0001_aleja.sql`.
