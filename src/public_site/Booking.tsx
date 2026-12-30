@@ -51,6 +51,8 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
   const toggle = (id: number) => { setSids(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id].slice(0, 5)); setTime('') }
   const slots = useLoad<string[] | null>(() => some && date ? rpc('public_slots_many', { p_services: ids, p_date: date }) : Promise.resolve(null), [ids.join(), date], 15000)
 
+  const blocked = useLoad<boolean>(() => date ? rpc('public_day_blocked', { p_date: date }) : Promise.resolve(false), [date], 15000)
+
   useEffect(() => { if (time && slots.data && !slots.data.includes(time)) setTime('') }, [slots.data, time])
   const next = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
 
@@ -115,7 +117,8 @@ function Form({ cfg, session }: { cfg: Config; session: Session | null }) {
             </div>
 
             <h2>Hora</h2>
-            {!some || !date ? <p>Elige el servicio y el día para ver las horas libres.</p> : slots.error ? <p role="alert">{slots.error}</p> :
+            {date && blocked.data ? <p role="status">No hay servicios disponibles para este día. Elige otra fecha.</p> :
+              !some || !date ? <p>Elige el servicio y el día para ver las horas libres.</p> : slots.error ? <p role="alert">{slots.error}</p> :
               !slots.data ? <p>Buscando horarios…</p> : slots.data.length === 0 ? <p>No quedan horas seguidas ese día para lo que elegiste. Prueba otra fecha o quita un servicio.</p> :
                 groups.map(([label, list]) => list.length > 0 && (
                   <div key={label}>
